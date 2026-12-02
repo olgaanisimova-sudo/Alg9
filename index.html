@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Сложение и вычитание алгебраических дробей (9 класс)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --error: #dc2626;
+            --error-bg: #fee2e2;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.5rem;
+        }
+        .subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        .progress-bar-wrap {
+            margin-top: 16px;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+        .task-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .task-num {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+        .task-status {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 99px;
+        }
+        .status-ok { background: var(--success-bg); color: var(--success); }
+        .status-err { background: var(--error-bg); color: var(--error); }
+        .math-expr {
+            font-size: 1.25rem;
+            margin: 12px 0 18px 0;
+            padding: 12px 16px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-family: "Cambria Math", "Times New Roman", serif;
+        }
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid #0f172a;
+            padding: 0 6px 2px 6px;
+        }
+        .frac > span:last-child {
+            padding: 2px 6px 0 6px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .option-btn {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-family: "Cambria Math", "Times New Roman", serif;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 58px;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        .option-btn.selected-correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: #14532d;
+            font-weight: bold;
+        }
+        .option-btn.selected-wrong {
+            border-color: var(--error);
+            background: var(--error-bg);
+            color: #7f1d1d;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-aux {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-aux:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+        .info-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .hint-box {
+            background: #fef9c3;
+            border: 1px solid #fde047;
+            color: #854d0e;
+        }
+        .solution-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+        }
+        .reset-wrap {
+            text-align: center;
+            margin: 24px 0 40px 0;
+        }
+        .btn-reset {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-reset:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Тренажёр: Сложение и вычитание алгебраических дробей</h1>
+        <p class="subtitle">Алгебра, 9 класс • Выберите правильный упрощённый ответ для каждого задания</p>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="stats">
+            <span id="scoreText">Решено верно: 0 из 10</span>
+            <span id="gradeText">Оценка: —</span>
+        </div>
+    </header>
+
+    <div id="tasksContainer"></div>
+
+    <div class="reset-wrap">
+        <button class="btn-reset" onclick="resetQuiz()">Сбросить все ответы и начать заново</button>
+    </div>
+</div>
+
+<script>
+const tasks = [
+    {
+        id: 1,
+        expr: `<span class="frac"><span>2</span><span>x<sup>2</sup> &minus; 5x + 6</span></span> + <span class="frac"><span>1</span><span>x &minus; 2</span></span>`,
+        options: [
+            `<span class="frac"><span>x &minus; 1</span><span>(x &minus; 2)(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>3</span><span>(x &minus; 2)(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>x + 1</span><span>(x &minus; 2)(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>3x &minus; 5</span><span>(x &minus; 2)(x &minus; 3)</span></span>`
+        ],
+        correct: 0,
+        hint: "Разложите квадратный трёхчлен в знаменателе первой дроби по теореме Виета: x² − 5x + 6 = (x − 2)(x − 3).",
+        solution: "1) x² − 5x + 6 = (x − 2)(x − 3).<br>2) Общий знаменатель: (x − 2)(x − 3). Дополнительный множитель ко второй дроби: (x − 3).<br>3) В числителе: 2 + 1·(x − 3) = 2 + x − 3 = x − 1.<br>4) Ответ: (x − 1) / ((x − 2)(x − 3))."
+    },
+    {
+        id: 2,
+        expr: `<span class="frac"><span>1</span><span>a &minus; 2</span></span> &minus; <span class="frac"><span>6</span><span>a<sup>3</sup> &minus; 8</span></span>`,
+        options: [
+            `<span class="frac"><span>a<sup>2</sup> + 2a + 10</span><span>a<sup>3</sup> &minus; 8</span></span>`,
+            `<span class="frac"><span>a<sup>2</sup> + 2a &minus; 2</span><span>a<sup>3</sup> &minus; 8</span></span>`,
+            `<span class="frac"><span>a<sup>2</sup> &minus; 2a &minus; 2</span><span>a<sup>3</sup> &minus; 8</span></span>`,
+            `<span class="frac"><span>a<sup>2</sup></span><span>a<sup>3</sup> &minus; 8</span></span>`
+        ],
+        correct: 1,
+        hint: "Используйте формулу разности кубов: a³ − 8 = (a − 2)(a² + 2a + 4).",
+        solution: "1) a³ − 8 = (a − 2)(a² + 2a + 4).<br>2) Домножим первую дробь на (a² + 2a + 4).<br>3) В числителе: a² + 2a + 4 − 6 = a² + 2a − 2.<br>4) Ответ: (a² + 2a − 2) / (a³ − 8)."
+    },
+    {
+        id: 3,
+        expr: `<span class="frac"><span>x</span><span>x &minus; 1</span></span> &minus; <span class="frac"><span>x</span><span>x + 1</span></span> &minus; <span class="frac"><span>2</span><span>x<sup>2</sup> &minus; 1</span></span>`,
+        options: [
+            `0`,
+            `<span class="frac"><span>2</span><span>x &minus; 1</span></span>`,
+            `<span class="frac"><span>2</span><span>x + 1</span></span>`,
+            `<span class="frac"><span>2x &minus; 2</span><span>x<sup>2</sup> &minus; 1</span></span>`
+        ],
+        correct: 2,
+        hint: "Общий знаменатель всех трёх дробей равен x² − 1 = (x − 1)(x + 1). Не забудьте сократить результат!",
+        solution: "1) Общий знаменатель: (x − 1)(x + 1).<br>2) Числитель: x(x + 1) − x(x − 1) − 2 = x² + x − x² + x − 2 = 2x − 2 = 2(x − 1).<br>3) Сокращаем дробь 2(x − 1) / ((x − 1)(x + 1)) на (x − 1).<br>4) Ответ: 2 / (x + 1)."
+    },
+    {
+        id: 4,
+        expr: `<span class="frac"><span>2</span><span>x &minus; y</span></span> + <span class="frac"><span>3</span><span>y &minus; x</span></span>`,
+        options: [
+            `<span class="frac"><span>5</span><span>x &minus; y</span></span>`,
+            `<span class="frac"><span>1</span><span>x &minus; y</span></span>`,
+            `<span class="frac"><span>5</span><span>y &minus; x</span></span>`,
+            `<span class="frac"><span>1</span><span>y &minus; x</span></span>`
+        ],
+        correct: 3,
+        hint: "Замените (y − x) на −(x − y), поменяв знак перед второй дробью на минус.",
+        solution: "1) 3 / (y − x) = −3 / (x − y).<br>2) Выполняем вычитание: 2 / (x − y) − 3 / (x − y) = −1 / (x − y).<br>3) Вносим минус в знаменатель: 1 / (y − x)."
+    },
+    {
+        id: 5,
+        expr: `<span class="frac"><span>1</span><span>(x + 3)<sup>2</sup></span></span> + <span class="frac"><span>2</span><span>x<sup>2</sup> &minus; 9</span></span>`,
+        options: [
+            `<span class="frac"><span>3(x + 1)</span><span>(x + 3)<sup>2</sup>(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>3x + 9</span><span>(x + 3)<sup>2</sup>(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>3x &minus; 3</span><span>(x + 3)(x &minus; 3)</span></span>`,
+            `<span class="frac"><span>x + 9</span><span>(x + 3)<sup>2</sup>(x &minus; 3)</span></span>`
+        ],
+        correct: 0,
+        hint: "Разложите x² − 9 как (x − 3)(x + 3). Общий знаменатель будет (x + 3)²(x − 3).",
+        solution: "1) Общий знаменатель: (x + 3)²(x − 3).<br>2) Дополнительные множители: (x − 3) для первой дроби и (x + 3) для второй.<br>3) Числитель: 1·(x − 3) + 2·(x + 3) = x − 3 + 2x + 6 = 3x + 3 = 3(x + 1).<br>4) Ответ: 3(x + 1) / ((x + 3)²(x − 3))."
+    },
+    {
+        id: 6,
+        expr: `<span class="frac"><span>3</span><span>x + 3</span></span> &minus; <span class="frac"><span>x &minus; 6</span><span>x<sup>2</sup> + 6x + 9</span></span>`,
+        options: [
+            `<span class="frac"><span>2x + 3</span><span>(x + 3)<sup>2</sup></span></span>`,
+            `<span class="frac"><span>2x + 15</span><span>(x + 3)<sup>2</sup></span></span>`,
+            `<span class="frac"><span>4x + 15</span><span>(x + 3)<sup>2</sup></span></span>`,
+            `<span class="frac"><span>2x + 15</span><span>x + 3</span></span>`
+        ],
+        correct: 1,
+        hint: "Сверните знаменатель второй дроби по формуле квадрата суммы: x² + 6x + 9 = (x + 3)².",
+        solution: "1) x² + 6x + 9 = (x + 3)².<br>2) Домножим первую дробь на (x + 3).<br>3) Числитель: 3(x + 3) − (x − 6) = 3x + 9 − x + 6 = 2x + 15.<br>4) Ответ: (2x + 15) / (x + 3)²."
+    },
+    {
+        id: 7,
+        expr: `<span class="frac"><span>2</span><span>a + b</span></span> + <span class="frac"><span>2</span><span>a &minus; b</span></span> &minus; <span class="frac"><span>4a</span><span>a<sup>2</sup> &minus; b<sup>2</sup></span></span>`,
+        options: [
+            `<span class="frac"><span>4</span><span>a<sup>2</sup> &minus; b<sup>2</sup></span></span>`,
+            `<span class="frac"><span>4a</span><span>a<sup>2</sup> &minus; b<sup>2</sup></span></span>`,
+            `0`,
+            `<span class="frac"><span>&minus;4b</span><span>a<sup>2</sup> &minus; b<sup>2</sup></span></span>`
+        ],
+        correct: 2,
+        hint: "Приведите все три дроби к общему знаменателю a² − b² = (a − b)(a + b).",
+        solution: "1) Общий знаменатель: a² − b².<br>2) Числитель: 2(a − b) + 2(a + b) − 4a = 2a − 2b + 2a + 2b − 4a = 0.<br>3) 0 / (a² − b²) = 0."
+    },
+    {
+        id: 8,
+        expr: `<span class="frac"><span>x</span><span>x<sup>2</sup> &minus; 4</span></span> &minus; <span class="frac"><span>1</span><span>x<sup>2</sup> + 2x</span></span>`,
+        options: [
+            `<span class="frac"><span>x<sup>2</sup> + x &minus; 2</span><span>x(x<sup>2</sup> &minus; 4)</span></span>`,
+            `<span class="frac"><span>x &minus; 1</span><span>x<sup>2</sup> &minus; 4</span></span>`,
+            `<span class="frac"><span>x<sup>2</sup> &minus; 2x + 2</span><span>x(x<sup>2</sup> &minus; 4)</span></span>`,
+            `<span class="frac"><span>x<sup>2</sup> &minus; x + 2</span><span>x(x<sup>2</sup> &minus; 4)</span></span>`
+        ],
+        correct: 3,
+        hint: "Разложите оба знаменателя: x² − 4 = (x − 2)(x + 2) и x² + 2x = x(x + 2).",
+        solution: "1) Общий знаменатель: x(x − 2)(x + 2) = x(x² − 4).<br>2) Дополнительные множители: x для первой дроби и (x − 2) для второй.<br>3) Числитель: x·x − 1·(x − 2) = x² − x + 2.<br>4) Ответ: (x² − x + 2) / (x(x² − 4))."
+    },
+    {
+        id: 9,
+        expr: `<span class="frac"><span>x<sup>2</sup></span><span>x<sup>2</sup> &minus; y<sup>2</sup></span></span> &minus; <span class="frac"><span>x</span><span>x &minus; y</span></span>`,
+        options: [
+            `<span class="frac"><span>&minus;xy</span><span>x<sup>2</sup> &minus; y<sup>2</sup></span></span>`,
+            `<span class="frac"><span>xy</span><span>x<sup>2</sup> &minus; y<sup>2</sup></span></span>`,
+            `<span class="frac"><span>x<sup>2</sup> &minus; x</span><span>y<sup>2</sup></span></span>`,
+            `<span class="frac"><span>&minus;x<sup>2</sup> &minus; xy</span><span>x<sup>2</sup> &minus; y<sup>2</sup></span></span>`
+        ],
+        correct: 0,
+        hint: "Домножьте вторую дробь на (x + y), чтобы получить знаменатель x² − y².",
+        solution: "1) Общий знаменатель: x² − y² = (x − y)(x + y).<br>2) Числитель: x² − x(x + y) = x² − x² − xy = −xy.<br>3) Ответ: −xy / (x² − y²)."
+    },
+    {
+        id: 10,
+        expr: `<span class="frac"><span>a</span><span>(a &minus; 2)<sup>2</sup></span></span> &minus; <span class="frac"><span>2</span><span>a<sup>2</sup> &minus; 4</span></span>`,
+        options: [
+            `<span class="frac"><span>a<sup>2</sup> &minus; 4</span><span>(a &minus; 2)<sup>2</sup>(a + 2)</span></span>`,
+            `<span class="frac"><span>a<sup>2</sup> + 4</span><span>(a &minus; 2)<sup>2</sup>(a + 2)</span></span>`,
+            `<span class="frac"><span>a<sup>2</sup> + 4a &minus; 4</span><span>(a &minus; 2)<sup>2</sup>(a + 2)</span></span>`,
+            `<span class="frac"><span>1</span><span>a + 2</span></span>`
+        ],
+        correct: 1,
+        hint: "Разложите a² − 4 = (a − 2)(a + 2). Общий знаменатель равен (a − 2)²(a + 2).",
+        solution: "1) Общий знаменатель: (a − 2)²(a + 2).<br>2) Дополнительные множители: (a + 2) для первой дроби и (a − 2) для второй.<br>3) Числитель: a(a + 2) − 2(a − 2) = a² + 2a − 2a + 4 = a² + 4.<br>4) Ответ: (a² + 4) / ((a − 2)²(a + 2))."
+    }
+];
+
+let userAnswers = new Array(tasks.length).fill(null);
+
+function renderTasks() {
+    const container = document.getElementById('tasksContainer');
+    container.innerHTML = '';
+
+    tasks.forEach((t, idx) => {
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.id = `card-${idx}`;
+
+        let statusHtml = '';
+        if (userAnswers[idx] !== null) {
+            if (userAnswers[idx] === t.correct) {
+                statusHtml = `<span class="task-status status-ok">✓ Верно</span>`;
+            } else {
+                statusHtml = `<span class="task-status status-err">✗ Ошибка</span>`;
+            }
+        }
+
+        let optionsHtml = t.options.map((opt, optIdx) => {
+            let cls = 'option-btn';
+            if (userAnswers[idx] !== null) {
+                if (optIdx === t.correct) {
+                    cls += ' selected-correct';
+                } else if (optIdx === userAnswers[idx]) {
+                    cls += ' selected-wrong';
+                }
+            }
+            return `<button class="${cls}" onclick="selectOption(${idx}, ${optIdx})" ${userAnswers[idx] !== null ? 'disabled' : ''}>${opt}</button>`;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="task-header">
+                <span class="task-num">Задание №${t.id}</span>
+                ${statusHtml}
+            </div>
+            <div class="math-expr">${t.expr} = ?</div>
+            <div class="options-grid">${optionsHtml}</div>
+            <div class="controls">
+                <button class="btn-aux" onclick="toggleBox('hint-${idx}')">💡 Подсказка</button>
+                <button class="btn-aux" onclick="toggleBox('sol-${idx}')">📖 Пошаговое решение</button>
+            </div>
+            <div class="info-box hint-box" id="hint-${idx}">${t.hint}</div>
+            <div class="info-box solution-box" id="sol-${idx}">${t.solution}</div>
+        `;
+        container.appendChild(card);
+    });
+    updateStats();
+}
+
+function selectOption(taskIdx, optIdx) {
+    if (userAnswers[taskIdx] !== null) return;
+    userAnswers[taskIdx] = optIdx;
+    renderTasks();
+    if (optIdx !== tasks[taskIdx].correct) {
+        document.getElementById(`sol-${taskIdx}`).style.display = 'block';
+    }
+}
+
+function toggleBox(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function updateStats() {
+    let correctCount = 0;
+    let answeredCount = 0;
+    userAnswers.forEach((ans, idx) => {
+        if (ans !== null) {
+            answeredCount++;
+            if (ans === tasks[idx].correct) correctCount++;
+        }
+    });
+
+    document.getElementById('scoreText').textContent = `Решено верно: ${correctCount} из ${tasks.length}`;
+    document.getElementById('progressBar').style.width = `${(answeredCount / tasks.length) * 100}%`;
+
+    let grade = '—';
+    if (answeredCount === tasks.length) {
+        if (correctCount >= 9) grade = '5 (Отлично)';
+        else if (correctCount >= 7) grade = '4 (Хорошо)';
+        else if (correctCount >= 5) grade = '3 (Удовлетворительно)';
+        else grade = '2 (Нужно потренироваться)';
+    }
+    document.getElementById('gradeText').textContent = `Оценка: ${grade}`;
+}
+
+function resetQuiz() {
+    userAnswers = new Array(tasks.length).fill(null);
+    renderTasks();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderTasks();
+</script>
+</body>
+</html>
